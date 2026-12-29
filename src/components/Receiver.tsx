@@ -4,7 +4,8 @@ import { fetchPhotos, type PhotoSet } from "../lib/photoStore";
 import { editorUrl } from "../lib/shareLink";
 import type { CardDesign, Photos } from "../types";
 import { FlipCard } from "./FlipCard";
-import { Logo, Stage } from "./Stage";
+import { Logo } from "./Logo";
+import { Stage } from "./Stage";
 import { Sticker } from "./Sticker";
 
 const NO_PHOTOS: Photos = [];
@@ -45,14 +46,14 @@ export function Receiver({ card, photoSet }: { card: CardDesign; photoSet: Photo
             introKey={opened}
           />
         ) : (
-          <div className="m-auto w-[min(86%,360px)] -rotate-2 bg-white px-5 pb-7 pt-3 text-center shadow-lg">
+          <div className="m-auto w-[min(86%,360px)] -rotate-2 scrap px-5 pb-8 pt-4 text-center">
             <Sticker name="heart" className="mx-auto -mt-14 w-28" />
-            <p className="font-display text-4xl leading-tight">u got mail</p>
-            <p className="mb-5 mt-3 font-hand text-lg [overflow-wrap:anywhere]">
+            <p className="font-display text-5xl font-black leading-tight">u got mail</p>
+            <p className="mb-5 mt-3 font-hand text-2xl leading-snug [overflow-wrap:anywhere]">
               {card.to && <>to {card.to}<br /></>}
               {card.from ? `${card.from} ส่งอะไรมาให้แหละ` : "มีคนส่งอะไรมาให้แหละ"}
             </p>
-            <button type="button" className="btn btn-main px-8 text-xl" onClick={open} disabled={!photos}>
+            <button type="button" className="btn btn-main px-9 text-3xl" onClick={open} disabled={!photos}>
               {photos ? "open it" : "loading pics…"}
             </button>
           </div>

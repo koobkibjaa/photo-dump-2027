@@ -48,7 +48,7 @@ export function PhotoStep({ slots, photos, active, film, onAdd, onRemove, onSele
   return (
     <>
       {camera.error && (
-        <div role="alert" className="space-y-2 rounded-lg border-2 border-tomato bg-white p-3">
+        <div role="alert" className="note space-y-2">
           <p>{camera.error}</p>
           <div className="flex flex-wrap gap-2">
             <ImportButton onFiles={importFiles} useNativeCamera>
@@ -63,7 +63,7 @@ export function PhotoStep({ slots, photos, active, film, onAdd, onRemove, onSele
         </div>
       )}
       {isInAppBrowser && !camera.error && (
-        <div className="space-y-2 rounded-lg bg-butter p-3">
+        <div className="note space-y-2">
           <p>
             คุณเปิดหน้านี้จากในแอป กล้องอาจใช้ไม่ได้ แนะนำให้กด upload เลือกรูปจากเครื่อง
             {!isLine && " หรือเปิดลิงก์นี้ใน Safari / Chrome"}
@@ -108,7 +108,7 @@ export function PhotoStep({ slots, photos, active, film, onAdd, onRemove, onSele
       )}
 
       <div>
-        <ul className="grid grid-cols-6 gap-2">
+        <ul className="grid grid-cols-6 gap-3">
           {photos.slice(0, slots).map((src, i) => (
             <li key={i} className="relative">
               <button
@@ -116,7 +116,7 @@ export function PhotoStep({ slots, photos, active, film, onAdd, onRemove, onSele
                 aria-pressed={active === i}
                 aria-label={`ช่องที่ ${i + 1}${src ? " มีรูปแล้ว แตะเพื่อเปลี่ยน" : " ว่าง"}`}
                 onClick={() => onSelect(i)}
-                className="grid aspect-square w-full place-items-center overflow-hidden rounded-lg border-2 border-line bg-white font-semibold aria-pressed:border-tomato aria-pressed:ring-2 aria-pressed:ring-tomato"
+                className="grid aspect-square w-full place-items-center pen-box p-[5px] font-hand text-3xl"
               >
                 {src ? (
                   <img src={src} alt="" className="h-full w-full object-cover" style={{ filter: film ? FILM_CSS : undefined }} />
@@ -129,7 +129,7 @@ export function PhotoStep({ slots, photos, active, film, onAdd, onRemove, onSele
                   type="button"
                   aria-label={`ลบรูปช่องที่ ${i + 1}`}
                   onClick={() => onRemove(i)}
-                  className="absolute -right-2 -top-2 grid h-8 w-8 place-items-center rounded-full border-2 border-white bg-ink text-lg leading-none text-white"
+                  className="absolute -right-2 -top-2 grid h-8 w-8 place-items-center rounded-full bg-ink text-lg leading-none text-white"
                 >
                   ×
                 </button>

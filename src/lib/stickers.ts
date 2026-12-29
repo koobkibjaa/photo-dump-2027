@@ -1,3 +1,5 @@
+import { roughen } from "./texture";
+
 /** สติกเกอร์วาดเองทั้งหมด ใช้ร่วมกันทั้งบนการ์ดและหน้าเว็บ พิกัดอยู่ในช่วง -50 ถึง 50 */
 type Ctx = CanvasRenderingContext2D;
 
@@ -95,22 +97,27 @@ export function getSticker(name: StickerName): HTMLCanvasElement {
   art.ctx.translate(SIZE / 2, SIZE / 2);
   art.ctx.scale(SIZE / 116, SIZE / 116);
   ART[name](art.ctx);
+  const printed = roughen(art.canvas, 3.2, 17, 0.34);
 
   const white = layer();
-  white.ctx.drawImage(art.canvas, 0, 0);
+  white.ctx.drawImage(printed, 0, 0);
   white.ctx.globalCompositeOperation = "source-in";
   white.ctx.fillStyle = "#FFFFFF";
   white.ctx.fillRect(0, 0, SIZE, SIZE);
 
-  const out = layer();
-  out.ctx.shadowColor = "rgb(20 30 60 / 0.12)";
-  out.ctx.shadowOffsetY = 2;
+  const edge = layer();
   for (let i = 0; i < 24; i++) {
     const a = (i * Math.PI) / 12;
-    out.ctx.drawImage(white.canvas, Math.cos(a) * 11, Math.sin(a) * 11);
+    edge.ctx.drawImage(white.canvas, Math.cos(a) * 10, Math.sin(a) * 10);
   }
+  // ขอบขาวตัดด้วยกรรไกร หนาบางไม่เท่ากัน แล้วทิ้งเงากระดาษบางๆ
+  const out = layer();
+  out.ctx.shadowColor = "rgb(20 30 60 / 0.4)";
+  out.ctx.shadowOffsetY = 2;
+  out.ctx.shadowBlur = 3;
+  out.ctx.drawImage(roughen(edge.canvas, 4, 34, 0.03), 0, 0);
   out.ctx.shadowColor = "transparent";
-  out.ctx.drawImage(art.canvas, 0, 0);
+  out.ctx.drawImage(printed, 0, 0);
   cache.set(name, out.canvas);
   return out.canvas;
 }

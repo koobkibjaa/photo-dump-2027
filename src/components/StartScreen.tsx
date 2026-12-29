@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { music } from "../lib/music";
-import { Logo } from "./Stage";
+import { Logo } from "./Logo";
 import { Sticker } from "./Sticker";
 
 /** ต้องนานเท่า curtain-* ใน index.css */
@@ -55,7 +55,7 @@ export function StartScreen({ onDone }: { onDone: () => void }) {
         ))}
       </div>
       <div className="start-content relative flex h-full flex-col items-center justify-center gap-8 px-4">
-        <div className="relative rounded-sm bg-white px-6 pb-7 pt-9 shadow-lg -rotate-2">
+        <div className="scrap taped relative -rotate-2 px-6 pb-7 pt-9">
           <Sticker name="mushroom" className="absolute -left-7 -top-10 w-20 -rotate-12" />
           <Sticker name="star" className="absolute -right-6 -top-7 w-16 rotate-12" />
           <Sticker name="cherry" className="absolute -bottom-9 -right-4 w-20" />
@@ -63,7 +63,7 @@ export function StartScreen({ onDone }: { onDone: () => void }) {
             <Logo />
           </h2>
         </div>
-        <button type="button" className="btn btn-butter min-h-[60px] rounded-full px-12 font-display text-3xl font-normal shadow-lg active:scale-95" onClick={start}>
+        <button type="button" className="btn btn-butter min-h-[68px] rotate-1 px-14 font-display text-5xl font-black active:scale-95" onClick={start}>
           start
         </button>
       </div>

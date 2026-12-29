@@ -14,7 +14,7 @@ export function SlotPicker({ value, onChange }: Props) {
         <button
           key={n}
           type="button"
-          className="choice flex flex-col items-center gap-1"
+          className="choice whitespace-nowrap !px-1 !py-2 flex flex-col items-center gap-1"
           aria-pressed={value === n}
           onClick={() => onChange(n)}
         >

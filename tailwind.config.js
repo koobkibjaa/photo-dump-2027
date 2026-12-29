@@ -18,8 +18,8 @@ export default {
       },
       fontFamily: {
         sans: ["Anuphan", "system-ui", "sans-serif"],
-        hand: ["Mali", "Anuphan", "sans-serif"],
-        display: ["Caprasimo", "Mali", "serif"],
+        hand: ["Nanum Pen Script", "Sriracha", "cursive"],
+        display: ["Londrina Solid", "Sriracha", "sans-serif"],
       },
     },
   },

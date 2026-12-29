@@ -17,7 +17,7 @@ export function SaveDialog({ image, onClose }: Props) {
       ref={ref}
       onClose={onClose}
       aria-labelledby="save-title"
-      className="w-[min(92vw,720px)] space-y-3 rounded-lg p-4 text-ink backdrop:bg-ink/80"
+      className="w-[min(92vw,720px)] space-y-3 p-4 text-ink backdrop:bg-ink/80"
     >
       <h2 id="save-title" className="text-xl font-semibold">
         กดค้างที่รูปเพื่อบันทึก

@@ -70,11 +70,11 @@ export function Camera({ camera, film, cell, slotNumber, total, onCapture }: Pro
     <dialog ref={dialogRef} onClose={stop} aria-label="กล้อง" className="camera m-0 h-dvh max-h-none w-screen max-w-none bg-ink p-0 text-white">
       <div className="flex h-full flex-col px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex items-center justify-between">
-          <p className="font-display text-2xl">
+          <p className="font-display text-3xl font-black">
             {slotNumber} / {total}
           </p>
           {!!count && (
-            <p className="flex items-center gap-2 font-hand font-semibold">
+            <p className="flex items-center gap-2 font-hand text-2xl">
               <span className="h-3 w-3 rounded-full bg-tomato" />
               filming
             </p>
@@ -99,7 +99,7 @@ export function Camera({ camera, film, cell, slotNumber, total, onCapture }: Pro
             />
             {!!count && (
               <span
-                className="absolute inset-0 grid place-items-center font-display text-9xl text-white [text-shadow:0_4px_20px_rgb(0_0_0/0.6)]"
+                className="absolute inset-0 grid place-items-center font-display text-[11rem] font-black leading-none text-white [text-shadow:0_4px_20px_rgb(0_0_0/0.6)]"
                 role="status"
               >
                 {count}
@@ -113,7 +113,7 @@ export function Camera({ camera, film, cell, slotNumber, total, onCapture }: Pro
           aria-label={`ถ่ายช่องที่ ${slotNumber}`}
           disabled={!ready || count !== null}
           onClick={begin}
-          className="mx-auto h-20 w-20 shrink-0 rounded-full border-[6px] border-white bg-tomato font-display text-lg transition-transform active:scale-90 disabled:opacity-50"
+          className="mx-auto h-20 w-20 shrink-0 rounded-full border-[6px] border-white bg-tomato font-hand text-2xl transition-transform active:scale-90 disabled:opacity-50"
         >
           {count === null ? "snap" : "smile"}
         </button>

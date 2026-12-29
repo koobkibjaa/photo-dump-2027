@@ -1,41 +1,19 @@
 import type { Rect } from "../types";
 import { CARD_H, CARD_W } from "./layout";
 import { placeSticker } from "./stickers";
+import { denimTile, GINGHAM_CHECK, ginghamTile } from "./texture";
 
 type Ctx = CanvasRenderingContext2D;
 
-function gingham(ctx: Ctx, r: Rect, size: number, color: string) {
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(r.x, r.y, r.w, r.h);
-  ctx.clip();
-  ctx.fillStyle = "#FFFFFF";
+function cloth(ctx: Ctx, r: Rect, tile: HTMLCanvasElement, scale: number) {
+  const pattern = ctx.createPattern(tile, "repeat")!;
+  pattern.setTransform(new DOMMatrix().translate(r.x, r.y).scale(scale));
+  ctx.fillStyle = pattern;
   ctx.fillRect(r.x, r.y, r.w, r.h);
-  ctx.globalAlpha = 0.5;
-  ctx.fillStyle = color;
-  for (let x = r.x; x < r.x + r.w; x += size * 2) ctx.fillRect(x, r.y, size, r.h);
-  for (let y = r.y; y < r.y + r.h; y += size * 2) ctx.fillRect(r.x, y, r.w, size);
-  ctx.restore();
 }
 
-function denim(ctx: Ctx, r: Rect) {
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(r.x, r.y, r.w, r.h);
-  ctx.clip();
-  ctx.fillStyle = "#33507F";
-  ctx.fillRect(r.x, r.y, r.w, r.h);
-  // ลายทอเฉียง ความเข้มไม่เท่ากันแต่คงที่ทุกครั้งที่วาด
-  for (let i = 0, x = r.x - r.h; x < r.x + r.w; x += 7, i++) {
-    ctx.strokeStyle = i % 3 ? "rgb(255 255 255 / 0.09)" : "rgb(10 20 60 / 0.22)";
-    ctx.lineWidth = 2 + (i % 2);
-    ctx.beginPath();
-    ctx.moveTo(x, r.y + r.h);
-    ctx.lineTo(x + r.h, r.y);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
+const gingham = (ctx: Ctx, r: Rect, size: number, color: string) => cloth(ctx, r, ginghamTile(color), size / GINGHAM_CHECK);
+const denim = (ctx: Ctx, r: Rect) => cloth(ctx, r, denimTile(), 1.4);
 
 function stitch(ctx: Ctx, r: Rect, color = "#F0B95A") {
   ctx.save();

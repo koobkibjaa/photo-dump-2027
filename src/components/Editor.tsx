@@ -8,7 +8,8 @@ import { PhotoStep } from "./PhotoStep";
 import { Segment } from "./Segment";
 import { ShareBar } from "./ShareBar";
 import { SlotPicker } from "./SlotPicker";
-import { Logo, Stage } from "./Stage";
+import { Logo } from "./Logo";
+import { Stage } from "./Stage";
 import { StartScreen } from "./StartScreen";
 import { ThemeStep } from "./ThemeStep";
 
@@ -78,7 +79,7 @@ export function Editor({ brokenLink }: { brokenLink: boolean }) {
         </button>
       </Stage>
 
-      <main className="flex h-[clamp(250px,42dvh,350px)] shrink-0 flex-col-reverse bg-white wide:h-auto wide:min-h-0 wide:flex-col">
+      <main className="flex h-[clamp(250px,42dvh,350px)] shrink-0 flex-col-reverse wide:h-auto wide:min-h-0 wide:flex-col">
         <nav aria-label="ขั้นตอน" className="denim shrink-0 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-3 wide:py-4">
           <ul className="flex gap-1">
             {TABS.map((t) => (
@@ -91,9 +92,9 @@ export function Editor({ brokenLink }: { brokenLink: boolean }) {
           </ul>
         </nav>
 
-        <div key={tab} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 wide:py-6">
+        <div key={tab} className="min-h-0 flex-1 notebook space-y-3 overflow-y-auto overscroll-contain px-5 py-3 wide:py-6">
           {showBroken && (
-            <div role="alert" className="flex items-center gap-3 rounded-lg bg-butter p-3">
+            <div role="alert" className="flex items-center gap-3 note">
               <p className="flex-1">ลิงก์การ์ดไม่สมบูรณ์จึงเปิดไม่ได้ ขอให้เพื่อนคัดลอกลิงก์มาใหม่</p>
               <button type="button" className="btn" onClick={() => setShowBroken(false)}>
                 ok

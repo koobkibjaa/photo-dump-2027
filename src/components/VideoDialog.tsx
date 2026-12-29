@@ -32,8 +32,8 @@ export function VideoDialog({ file, onClose }: Props) {
   }
 
   return (
-    <dialog ref={ref} onClose={onClose} aria-labelledby="video-title" className="w-[min(92vw,380px)] rounded-lg p-4 text-ink backdrop:bg-ink/80">
-      <h2 id="video-title" className="mb-3 text-center font-display text-2xl">
+    <dialog ref={ref} onClose={onClose} aria-labelledby="video-title" className="w-[min(92vw,380px)] p-4 text-ink backdrop:bg-ink/80">
+      <h2 id="video-title" className="mb-3 text-center font-display text-4xl font-black">
         it moves!
       </h2>
       {url && <video src={url} autoPlay loop muted playsInline controls={isInAppBrowser} className="mx-auto max-h-[58dvh]" />}

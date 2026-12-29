@@ -20,25 +20,3 @@ export function Stage({ title, children, className = "" }: Props) {
     </section>
   );
 }
-
-const DIGITS = [
-  ["2", "#D9301F", "-rotate-6"],
-  ["0", "#2F8FA8", "rotate-3"],
-  ["2", "#1F8A5B", "-rotate-3"],
-  ["7", "#F0A91B", "rotate-6"],
-];
-
-export function Logo() {
-  return (
-    <span className="cutout inline-flex items-center gap-2 whitespace-nowrap font-display text-[clamp(1.1rem,6vw,1.5rem)] leading-none wide:text-4xl" aria-label="photo dump 2027">
-      photo dump
-      <span className="flex text-[1.6em]" aria-hidden="true">
-        {DIGITS.map(([digit, color, tilt], i) => (
-          <span key={i} className={`inline-block ${tilt}`} style={{ color }}>
-            {digit}
-          </span>
-        ))}
-      </span>
-    </span>
-  );
-}

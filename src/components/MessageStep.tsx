@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { FONTS, LIMITS, MOODS, TEXT_COLORS } from "../data/options";
 import type { CardDesign } from "../types";
 import { Segment } from "./Segment";
@@ -72,19 +72,19 @@ function Ideas({ design, onChange }: Props) {
   const [mood, setMood] = useState(0);
   return (
     <>
-      <div className="scroller -mx-4 flex gap-2 overflow-x-auto px-4 py-1">
+      <div className="scroller -mx-5 flex gap-2 overflow-x-auto px-5 py-1">
         {MOODS.map((m, i) => (
           <button key={m.name} type="button" className="choice shrink-0" aria-pressed={mood === i} onClick={() => setMood(i)}>
             {m.name}
           </button>
         ))}
       </div>
-      <ul className="divide-y-2 divide-dashed divide-line">
+      <ul className="pb-2">
         {MOODS[mood].messages.map((text) => (
           <li key={text}>
             <button
               type="button"
-              className="w-full py-3 text-left hover:text-tomato aria-pressed:font-semibold aria-pressed:text-tomato"
+              className="w-full py-2 text-left hover:text-tomato aria-pressed:text-tomato aria-pressed:underline aria-pressed:decoration-wavy aria-pressed:underline-offset-4"
               aria-pressed={design.message === text}
               onClick={() => onChange({ message: text })}
             >
@@ -102,12 +102,12 @@ function Style({ design, onChange }: Props) {
   const isCustomColor = !TEXT_COLORS.some((c) => c.value === color);
   return (
     <>
-      <div role="group" aria-label="ฟอนต์" className="scroller -mx-4 flex gap-2 overflow-x-auto px-4 py-1">
+      <div role="group" aria-label="ฟอนต์" className="scroller -mx-5 flex gap-2 overflow-x-auto px-5 py-1">
         {FONTS.map((f) => (
           <button
             key={f.id}
             type="button"
-            className="choice shrink-0 text-lg"
+            className="choice shrink-0 !text-xl"
             style={{ fontFamily: `"${f.id}"` }}
             aria-pressed={font === f.id}
             onClick={() => onChange({ font: f.id })}
@@ -125,8 +125,8 @@ function Style({ design, onChange }: Props) {
             title={c.name}
             aria-pressed={color === c.value}
             onClick={() => onChange({ color: c.value })}
-            className="h-11 w-11 rounded-full border-4 border-white ring-2 ring-line aria-pressed:ring-4 aria-pressed:ring-ink"
-            style={{ backgroundColor: c.value }}
+            className="blot h-12 w-12"
+            style={{ "--ink": c.value } as CSSProperties}
           />
         ))}
         <input
@@ -135,7 +135,7 @@ function Style({ design, onChange }: Props) {
           title="เลือกสีเอง"
           value={color}
           onChange={(e) => onChange({ color: e.target.value })}
-          className={`h-11 w-11 cursor-pointer rounded-lg bg-white p-1 ${isCustomColor ? "ring-4 ring-ink" : "ring-2 ring-line"}`}
+          className={`h-11 w-11 cursor-pointer bg-transparent ${isCustomColor ? "circled p-2.5" : "p-1"}`}
         />
       </div>
     </>

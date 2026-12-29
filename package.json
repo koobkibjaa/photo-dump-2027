@@ -10,10 +10,11 @@
   },
   "dependencies": {
     "@fontsource/anuphan": "^6.0.1",
-    "@fontsource/caprasimo": "^6.0.0",
     "@fontsource/charm": "^6.0.1",
     "@fontsource/itim": "^6.0.1",
+    "@fontsource/londrina-solid": "^6.0.0",
     "@fontsource/mali": "^6.0.1",
+    "@fontsource/nanum-pen-script": "^6.0.1",
     "@fontsource/sriracha": "^6.0.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

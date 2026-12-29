@@ -43,14 +43,14 @@ function ThumbnailPicker({ label, items, value, onChange, render, renderKey }: P
   }, [items, renderKey]);
 
   return (
-    <div role="group" aria-label={label} className="scroller -mx-4 flex items-start gap-3 overflow-x-auto px-4 pb-2 pt-1 wide:grid wide:grid-cols-3 wide:overflow-visible">
+    <div role="group" aria-label={label} className="scroller -mx-5 flex items-start gap-4 overflow-x-auto px-5 pb-1 pt-2 wide:grid wide:grid-cols-3 wide:overflow-visible">
       {items.map(({ id, name }) => (
         <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)} className="group w-20 shrink-0 text-center wide:w-auto">
           <CanvasView
             source={thumbs[id] ?? null}
-            className="aspect-[5/7] w-full bg-white outline outline-2 outline-line group-aria-pressed:outline-4 group-aria-pressed:outline-tomato"
+            className="aspect-[5/7] w-full bg-white shadow-[0_1px_4px_rgb(20_30_60/0.4)] transition-transform group-aria-pressed:-rotate-3 group-aria-pressed:scale-105"
           />
-          <span className="mt-1.5 block font-hand text-sm leading-tight group-aria-pressed:font-semibold">{name}</span>
+          <span className="mt-2 block py-1 whitespace-nowrap font-hand text-lg leading-none group-aria-pressed:text-tomato group-aria-pressed:underline group-aria-pressed:decoration-wavy">{name}</span>
         </button>
       ))}
     </div>

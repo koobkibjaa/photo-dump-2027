@@ -3,9 +3,9 @@ import type { CardDesign, Photos, Rect, SlotCount } from "../types";
 import { applyFilm } from "./filmFilter";
 import { drawCover, loadImage, makeCanvas } from "./image";
 import { CARD_H, CARD_W, getCells } from "./layout";
+import { displayFont, drawPainted, loadDisplayFont, paintText } from "./lettering";
 import { fitLine, wrapText } from "./text";
 
-const SIGN = "Caprasimo";
 
 const CAPTION = "happy new year 2027";
 
@@ -40,30 +40,28 @@ async function renderPhoto(src: string, w: number, h: number, film: boolean) {
 function drawEmptyCell(ctx: CanvasRenderingContext2D, cell: Rect, label: string, theme: FrameTheme, index: number) {
   ctx.fillStyle = theme.cell;
   ctx.fillRect(cell.x, cell.y, cell.w, cell.h);
-  ctx.fillStyle = theme.inks?.[index % theme.inks.length] ?? theme.accent;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  fitLine(ctx, label, SIGN, Math.round(cell.h * 0.62), cell.w * 0.72);
-  // จัดกึ่งกลางจากขอบตัวอักษรจริง เพราะฟอนต์ไทยเผื่อที่ว่างด้านบนไว้ไม่เท่าด้านล่าง
+  const color = theme.inks?.[index % theme.inks.length] ?? theme.accent;
+  ctx.font = displayFont(100);
   const m = ctx.measureText(label);
-  const offset = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
-  ctx.fillText(label, cell.x + cell.w / 2, cell.y + cell.h / 2 + offset);
+  const size = Math.min(cell.h * 0.95, (cell.w * 0.74 * 100) / m.width);
+  drawPainted(ctx, paintText(label, Math.round(size), color), cell.x + cell.w / 2, cell.y + cell.h / 2, [-3, 2, 3, -2][index % 4]);
 }
 
 function drawCaption(ctx: CanvasRenderingContext2D, theme: FrameTheme) {
-  ctx.save();
-  ctx.translate(CARD_W / 2, 1412);
+  const text = paintText(CAPTION, 74, theme.accent);
   if (theme.label) {
-    ctx.rotate(-0.025);
+    // แถบกระดาษตัดมือ ขอบไม่ขนานกัน
     ctx.fillStyle = theme.label;
-    ctx.fillRect(-325, -52, 650, 104);
+    ctx.beginPath();
+    ctx.moveTo(222, 1370);
+    ctx.lineTo(556, 1361);
+    ctx.lineTo(866, 1353);
+    ctx.lineTo(859, 1449);
+    ctx.lineTo(512, 1463);
+    ctx.lineTo(214, 1470);
+    ctx.fill();
   }
-  ctx.fillStyle = theme.accent;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = `400 56px "${SIGN}"`;
-  ctx.fillText(CAPTION, 0, 4);
-  ctx.restore();
+  drawPainted(ctx, text, CARD_W / 2, 1412, theme.label ? -1.6 : 0);
 }
 
 type FrontDesign = Pick<CardDesign, "slots" | "frame" | "film">;
@@ -74,7 +72,7 @@ export async function renderFrontLayers(design: FrontDesign, photos: Photos) {
   const overlaySrc = theme.png[design.slots] ?? theme.png.any;
   const { canvas: under, ctx } = makeCanvas(CARD_W, CARD_H);
   const { canvas: over, ctx: overCtx } = makeCanvas(CARD_W, CARD_H);
-  await loadFont(SIGN, CAPTION);
+  await loadDisplayFont();
 
   ctx.fillStyle = theme.base;
   ctx.fillRect(0, 0, CARD_W, CARD_H);
@@ -129,7 +127,7 @@ function drawStamp(ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = "#FFFFFF";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = `400 84px "${SIGN}"`;
+  ctx.font = displayFont(92);
   ctx.fillText("20", x + w / 2, y + 66);
   ctx.fillText("27", x + w / 2, y + 150);
 }
@@ -144,7 +142,7 @@ export async function renderBack(
   const { canvas, ctx } = makeCanvas(CARD_W, CARD_H);
   await Promise.all([
     loadFont(design.font, `to from ${to}${message}${from}`),
-    loadFont(SIGN, "2027"),
+    loadDisplayFont(),
   ]);
 
   if (!theme.png) {

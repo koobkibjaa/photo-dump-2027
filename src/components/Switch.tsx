@@ -6,14 +6,14 @@ interface Props {
 
 export function Switch({ label, checked, onChange }: Props) {
   return (
-    <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-4">
-      <span className="font-hand font-semibold">{label}</span>
+    <label className="flex min-h-[44px] cursor-pointer items-center gap-3 flex-row-reverse justify-end">
+      <span className="font-hand text-2xl">{label}</span>
       <input
         type="checkbox"
         role="switch"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="relative h-8 w-14 shrink-0 cursor-pointer appearance-none rounded-full bg-ink-soft transition-colors before:absolute before:left-1 before:top-1 before:h-6 before:w-6 before:rounded-full before:bg-white before:transition-transform checked:bg-tomato checked:before:translate-x-6"
+        className="tick h-9 w-9 shrink-0 cursor-pointer appearance-none"
       />
     </label>
   );
