@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { DEFAULT_DESIGN, INTROS } from "../data/options";
 import { usePhotoSlots } from "../hooks/usePhotoSlots";
 import type { CardDesign, IntroAnim, SlotCount } from "../types";
@@ -9,6 +9,7 @@ import { Segment } from "./Segment";
 import { ShareBar } from "./ShareBar";
 import { SlotPicker } from "./SlotPicker";
 import { Logo, Stage } from "./Stage";
+import { StartScreen } from "./StartScreen";
 import { ThemeStep } from "./ThemeStep";
 
 const TABS = [
@@ -23,10 +24,11 @@ type Tab = (typeof TABS)[number]["id"];
 /** หน้าทำการ์ด: พอดีหนึ่งจอ การ์ดอยู่บน แผงเครื่องมืออยู่ล่าง */
 export function Editor({ brokenLink }: { brokenLink: boolean }) {
   const [design, setDesign] = useState<CardDesign>(DEFAULT_DESIGN);
-  const [{ photos, active }, dispatch] = usePhotoSlots(design.slots);
+  const [{ photos, clips, active }, dispatch] = usePhotoSlots(design.slots);
   const [flipped, setFlipped] = useState(false);
   const [introKey, setIntroKey] = useState(0);
   const [tab, setTab] = useState<Tab>("grid");
+  const [started, setStarted] = useState(false);
   const [showBroken, setShowBroken] = useState(brokenLink);
 
   /** แก้การ์ดแล้วพลิกไปด้านที่เปลี่ยน */
@@ -45,6 +47,12 @@ export function Editor({ brokenLink }: { brokenLink: boolean }) {
     setIntroKey((k) => k + 1);
   };
 
+  /** ม่านเปิดแล้วการ์ดไหลออกจากตู้พอดี */
+  const enter = useCallback(() => {
+    setStarted(true);
+    setIntroKey((k) => k + 1);
+  }, []);
+
   const openTab = (next: Tab) => {
     setTab(next);
     setFlipped(next === "note");
@@ -52,6 +60,7 @@ export function Editor({ brokenLink }: { brokenLink: boolean }) {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden wide:grid wide:grid-cols-[minmax(0,1fr)_minmax(340px,440px)]">
+      {!started && <StartScreen onDone={enter} />}
       <Stage title={<Logo />} className="flex-1">
         <FlipCard
           design={design}
@@ -104,7 +113,7 @@ export function Editor({ brokenLink }: { brokenLink: boolean }) {
               active={active}
               film={design.film}
               onAdd={(added) => {
-                dispatch({ type: "add", photos: added });
+                dispatch({ type: "add", shots: added });
                 setFlipped(false);
               }}
               onRemove={(index) => dispatch({ type: "remove", index })}
@@ -125,7 +134,7 @@ export function Editor({ brokenLink }: { brokenLink: boolean }) {
           {tab === "note" && <MessageStep design={design} onChange={(patch) => update(patch, "back")} />}
           {tab === "send" && (
             <>
-              <ShareBar design={design} photos={photos} />
+              <ShareBar design={design} photos={photos} clips={clips} />
               <p>ให้การ์ดเปิดตัวแบบไหน</p>
               <Segment label="แอนิเมชันเปิดตัว" options={INTROS} value={design.intro} onChange={playIntro} />
             </>

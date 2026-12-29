@@ -18,6 +18,15 @@ export interface CardDesign {
 /** รูปในแต่ละช่องเป็น data URL หรือ null เมื่อยังว่าง */
 export type Photos = (string | null)[];
 
+/** เฟรมจากกล้องระหว่างนับถอยหลัง at = มิลลิวินาทีจากเริ่มนับ */
+export type Clip = { at: number; blob: Blob }[];
+
+/** รูปหนึ่งช่อง clip มีเฉพาะรูปที่ถ่ายจากกล้องในเว็บ */
+export interface Shot {
+  photo: string;
+  clip: Clip | null;
+}
+
 export interface Rect {
   x: number;
   y: number;

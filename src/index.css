@@ -164,7 +164,48 @@
 .camera-flash { animation: flash 0.45s ease-out both; }
 @keyframes flash { from { opacity: 1; } to { opacity: 0; } }
 
+/* ---------- หน้า start ---------- */
+.start::backdrop { background: transparent; }
+.curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  background-color: #fff;
+  background-image:
+    repeating-linear-gradient(90deg, rgb(90 0 0 / 0.3) 0, transparent 22px 38px, rgb(90 0 0 / 0.3) 60px),
+    linear-gradient(90deg, rgb(217 48 31 / 0.6) 50%, transparent 50%),
+    linear-gradient(rgb(217 48 31 / 0.6) 50%, transparent 50%);
+  background-size: auto, 60px 60px, 60px 60px;
+}
+.curtain-left { left: 0; transform-origin: left; }
+.curtain-right { right: 0; transform-origin: right; }
+.opening .curtain-left { animation: curtain-left 1s 0.3s cubic-bezier(0.6, 0, 0.3, 1) both; }
+.opening .curtain-right { animation: curtain-right 1s 0.3s cubic-bezier(0.6, 0, 0.3, 1) both; }
+@keyframes curtain-left { to { transform: translateX(-102%) scaleX(0.6); } }
+@keyframes curtain-right { to { transform: translateX(102%) scaleX(0.6); } }
+.opening .start-content { animation: start-pop 0.45s ease-in both; }
+@keyframes start-pop {
+  35% { transform: scale(1.08); opacity: 1; }
+  to { transform: scale(0.4); opacity: 0; }
+}
+.snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.snow i {
+  position: absolute;
+  top: -20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(31 47 85 / 0.12);
+  animation: snow-fall linear infinite;
+}
+@keyframes snow-fall {
+  50% { transform: translate(26px, 52dvh); }
+  to { transform: translate(-6px, 106dvh); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .start, .start * { animation: none !important; }
+  .snow { display: none; }
   .card-stage, .card-stage *, .camera-flash { animation: none !important; transition: none !important; }
   .card-stage .envelope { display: none; }
   .camera-flash { opacity: 0; }

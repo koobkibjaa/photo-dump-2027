@@ -1,22 +1,27 @@
 import { useRef, useState } from "react";
 import { PHOTO_DAYS } from "../data/supabase";
 import { isInAppBrowser } from "../lib/browser";
+import { canMakeVideo, makeCardVideo } from "../lib/cardVideo";
+import { downloadFile } from "../lib/download";
 import { canStorePhotos, uploadPhotos, type PhotoSet } from "../lib/photoStore";
 import { renderSheet } from "../lib/renderCard";
 import { copyLater, copyText, createShareUrl } from "../lib/shareLink";
-import type { CardDesign, Photos, SlotCount } from "../types";
+import type { CardDesign, Clip, Photos, SlotCount } from "../types";
 import { SaveDialog } from "./SaveDialog";
 import { Switch } from "./Switch";
+import { VideoDialog } from "./VideoDialog";
 
 interface Props {
   design: CardDesign;
   photos: Photos;
+  clips: (Clip | null)[];
 }
 
-export function ShareBar({ design, photos }: Props) {
+export function ShareBar({ design, photos, clips }: Props) {
   const [status, setStatus] = useState("");
   const [manualLink, setManualLink] = useState("");
-  const [busy, setBusy] = useState<"" | "png" | "link">("");
+  const [busy, setBusy] = useState<"" | "png" | "video" | "link">("");
+  const [video, setVideo] = useState<File | null>(null);
   const [dialogImage, setDialogImage] = useState("");
   const [sharePhotos, setSharePhotos] = useState(true);
   /** รูปชุดเดิมไม่ต้องอัปโหลดซ้ำเมื่อแก้แค่ข้อความ */
@@ -36,18 +41,32 @@ export function ShareBar({ design, photos }: Props) {
       }
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
       if (!blob) throw new Error("toBlob failed");
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "newyear-2027-card.png";
-      document.body.append(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      downloadFile(blob, "newyear-2027-card.png");
       setStatus("บันทึก PNG แล้ว มีทั้งด้านหน้าและด้านหลังในไฟล์เดียว");
     } catch (e) {
       console.error(e);
       setStatus("บันทึก PNG ไม่สำเร็จ ลองลดจำนวนรูปหรือปิดแท็บอื่นแล้วกดใหม่");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function saveVideo() {
+    setStatus("");
+    if (!canMakeVideo) {
+      setStatus("เบราว์เซอร์นี้ทำวิดีโอไม่ได้ ลองเปิดใน Safari หรือ Chrome รุ่นล่าสุด");
+      return;
+    }
+    if (!clips.slice(0, design.slots).some(Boolean)) {
+      setStatus("ยังไม่มีคลิป วิดีโอมาจากรูปที่ถ่ายด้วยปุ่ม camera ในแท็บ pics");
+      return;
+    }
+    setBusy("video");
+    try {
+      setVideo(await makeCardVideo(design, photos, clips));
+    } catch (e) {
+      console.error(e);
+      setStatus("ทำวิดีโอไม่สำเร็จ ปิดแอปอื่นแล้วลองใหม่ หรือเซฟเป็น PNG แทน");
     } finally {
       setBusy("");
     }
@@ -99,11 +118,14 @@ export function ShareBar({ design, photos }: Props) {
           </p>
         </div>
       )}
-      <div className="grid grid-cols-2 gap-2">
-        <button type="button" className="btn btn-main" onClick={savePng} disabled={busy !== ""}>
+      <div className="grid grid-cols-3 gap-2">
+        <button type="button" className="btn btn-main px-1" onClick={savePng} disabled={busy !== ""}>
           {busy === "png" ? "saving…" : "save PNG"}
         </button>
-        <button type="button" className="btn" onClick={copyLink} disabled={busy !== ""}>
+        <button type="button" className="btn btn-butter px-1" onClick={saveVideo} disabled={busy !== ""}>
+          {busy === "video" ? "filming…" : "save video"}
+        </button>
+        <button type="button" className="btn px-1" onClick={copyLink} disabled={busy !== ""}>
           {busy === "link" ? (withPhotos ? "uploading…" : "copying…") : "copy link"}
         </button>
       </div>
@@ -128,6 +150,7 @@ export function ShareBar({ design, photos }: Props) {
           เพื่อนจะเห็นกรอบ โน้ต และแอนิเมชัน ถ้าอยากให้เห็นรูปด้วย ส่งไฟล์ PNG คู่กัน
         </p>
       )}
+      {video && <VideoDialog file={video} onClose={() => setVideo(null)} />}
       {dialogImage && <SaveDialog image={dialogImage} onClose={() => setDialogImage("")} />}
     </>
   );

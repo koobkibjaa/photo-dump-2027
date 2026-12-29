@@ -4,7 +4,7 @@ import { externalBrowserUrl, isInAppBrowser, isLine } from "../lib/browser";
 import { FILM_CSS } from "../lib/filmFilter";
 import { fileToPhoto } from "../lib/image";
 import { getCells } from "../lib/layout";
-import type { Photos, SlotCount } from "../types";
+import type { Photos, Shot, SlotCount } from "../types";
 import { Camera } from "./Camera";
 import { ImportButton } from "./ImportButton";
 import { Switch } from "./Switch";
@@ -14,7 +14,7 @@ interface Props {
   photos: Photos;
   active: number;
   film: boolean;
-  onAdd: (photos: string[]) => void;
+  onAdd: (shots: Shot[]) => void;
   onRemove: (index: number) => void;
   onSelect: (index: number) => void;
   onFilmChange: (film: boolean) => void;
@@ -27,12 +27,12 @@ export function PhotoStep({ slots, photos, active, film, onAdd, onRemove, onSele
 
   async function importFiles(files: File[]) {
     setLoading(true);
-    const added: string[] = [];
+    const added: Shot[] = [];
     let failed = 0;
     // ทีละไฟล์ เพื่อไม่ให้มือถือหน่วยความจำเต็ม
     for (const file of files.slice(0, slots)) {
       try {
-        added.push(await fileToPhoto(file));
+        added.push({ photo: await fileToPhoto(file), clip: null });
       } catch {
         failed++;
       }
@@ -99,8 +99,8 @@ export function PhotoStep({ slots, photos, active, film, onAdd, onRemove, onSele
           cell={getCells(slots)[active]}
           slotNumber={active + 1}
           total={slots}
-          onCapture={(photo) => {
-            onAdd([photo]);
+          onCapture={(shot) => {
+            onAdd([shot]);
             // ครบทุกช่องแล้วปิดกล้องให้เห็นการ์ด
             if (photos.slice(0, slots).every((p, i) => p || i === active)) camera.stop();
           }}

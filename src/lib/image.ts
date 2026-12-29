@@ -34,16 +34,18 @@ export function makeCanvas(w: number, h: number) {
 /** วาดให้เต็มกรอบโดยไม่ยืดรูป (เหมือน object-fit: cover) */
 export function drawCover(
   ctx: CanvasRenderingContext2D,
-  img: HTMLImageElement,
+  img: HTMLImageElement | ImageBitmap,
   x: number,
   y: number,
   w: number,
   h: number,
 ) {
-  const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  const iw = "naturalWidth" in img ? img.naturalWidth : img.width;
+  const ih = "naturalHeight" in img ? img.naturalHeight : img.height;
+  const scale = Math.max(w / iw, h / ih);
   const sw = w / scale;
   const sh = h / scale;
-  ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, x, y, w, h);
+  ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h);
 }
 
 /** อ่านไฟล์แล้วย่อ เพื่อให้มือถือไม่ค้างกับรูปความละเอียดสูง */

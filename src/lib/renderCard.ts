@@ -66,13 +66,14 @@ function drawCaption(ctx: CanvasRenderingContext2D, theme: FrameTheme) {
   ctx.restore();
 }
 
-export async function renderFront(
-  design: Pick<CardDesign, "slots" | "frame" | "film">,
-  photos: Photos,
-): Promise<HTMLCanvasElement> {
+type FrontDesign = Pick<CardDesign, "slots" | "frame" | "film">;
+
+/** แยกชั้นใต้รูปกับชั้นทับรูป วิดีโอจะได้แทรกภาพเคลื่อนไหวไว้ตรงกลาง */
+export async function renderFrontLayers(design: FrontDesign, photos: Photos) {
   const theme = getFrame(design.frame);
   const overlaySrc = theme.png[design.slots] ?? theme.png.any;
-  const { canvas, ctx } = makeCanvas(CARD_W, CARD_H);
+  const { canvas: under, ctx } = makeCanvas(CARD_W, CARD_H);
+  const { canvas: over, ctx: overCtx } = makeCanvas(CARD_W, CARD_H);
   await loadFont(SIGN, CAPTION);
 
   ctx.fillStyle = theme.base;
@@ -87,12 +88,18 @@ export async function renderFront(
   }
 
   if (overlaySrc) {
-    ctx.drawImage(await loadImage(overlaySrc), 0, 0, CARD_W, CARD_H);
+    overCtx.drawImage(await loadImage(overlaySrc), 0, 0, CARD_W, CARD_H);
   } else {
-    drawCaption(ctx, theme);
-    theme.stickers?.(ctx);
+    drawCaption(overCtx, theme);
+    theme.stickers?.(overCtx);
   }
-  return canvas;
+  return { under, over };
+}
+
+export async function renderFront(design: FrontDesign, photos: Photos): Promise<HTMLCanvasElement> {
+  const { under, over } = await renderFrontLayers(design, photos);
+  under.getContext("2d")!.drawImage(over, 0, 0);
+  return under;
 }
 
 function drawStamp(ctx: CanvasRenderingContext2D) {

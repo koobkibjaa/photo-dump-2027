@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { music } from "../lib/music";
 import { fetchPhotos, type PhotoSet } from "../lib/photoStore";
 import { editorUrl } from "../lib/shareLink";
 import type { CardDesign, Photos } from "../types";
@@ -26,6 +27,7 @@ export function Receiver({ card, photoSet }: { card: CardDesign; photoSet: Photo
   const missing = photoSet !== null && photos !== null && photoSet.indexes.some((i) => !photos[i]);
 
   const open = () => {
+    if (opened === 0) music.start();
     setFlipped(false);
     setOpened((n) => n + 1);
   };
