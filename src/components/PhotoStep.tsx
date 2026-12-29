@@ -7,6 +7,7 @@ import { getCells } from "../lib/layout";
 import type { Photos, SlotCount } from "../types";
 import { Camera } from "./Camera";
 import { ImportButton } from "./ImportButton";
+import { Switch } from "./Switch";
 
 interface Props {
   slots: SlotCount;
@@ -138,16 +139,7 @@ export function PhotoStep({ slots, photos, active, film, onAdd, onRemove, onSele
         </ul>
       </div>
 
-      <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-4">
-        <span className="font-hand font-semibold">polaroid filter</span>
-        <input
-          type="checkbox"
-          role="switch"
-          checked={film}
-          onChange={(e) => onFilmChange(e.target.checked)}
-          className="relative h-8 w-14 shrink-0 cursor-pointer appearance-none rounded-full bg-ink-soft transition-colors before:absolute before:left-1 before:top-1 before:h-6 before:w-6 before:rounded-full before:bg-white before:transition-transform checked:bg-tomato checked:before:translate-x-6"
-        />
-      </label>
+      <Switch label="polaroid filter" checked={film} onChange={onFilmChange} />
     </>
   );
 }

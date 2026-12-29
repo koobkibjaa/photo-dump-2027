@@ -4,6 +4,6 @@ import { Receiver } from "./components/Receiver";
 import { readSharedCard } from "./lib/shareLink";
 
 export default function App() {
-  const [{ card, broken }] = useState(readSharedCard);
-  return card ? <Receiver card={card} /> : <Editor brokenLink={broken} />;
+  const [{ card, photos, broken }] = useState(readSharedCard);
+  return card ? <Receiver card={card} photoSet={photos} /> : <Editor brokenLink={broken} />;
 }

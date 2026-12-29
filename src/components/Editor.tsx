@@ -125,9 +125,9 @@ export function Editor({ brokenLink }: { brokenLink: boolean }) {
           {tab === "note" && <MessageStep design={design} onChange={(patch) => update(patch, "back")} />}
           {tab === "send" && (
             <>
+              <ShareBar design={design} photos={photos} />
               <p>ให้การ์ดเปิดตัวแบบไหน</p>
               <Segment label="แอนิเมชันเปิดตัว" options={INTROS} value={design.intro} onChange={playIntro} />
-              <ShareBar design={design} photos={photos} />
             </>
           )}
         </div>

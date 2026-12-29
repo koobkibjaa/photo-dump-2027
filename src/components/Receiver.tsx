@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { fetchPhotos, type PhotoSet } from "../lib/photoStore";
 import { editorUrl } from "../lib/shareLink";
 import type { CardDesign, Photos } from "../types";
 import { FlipCard } from "./FlipCard";
@@ -8,9 +9,21 @@ import { Sticker } from "./Sticker";
 const NO_PHOTOS: Photos = [];
 
 /** หน้าที่ผู้รับเห็นเมื่อเปิดลิงก์ */
-export function Receiver({ card }: { card: CardDesign }) {
+export function Receiver({ card, photoSet }: { card: CardDesign; photoSet: PhotoSet | null }) {
+  const [photos, setPhotos] = useState<Photos | null>(photoSet ? null : NO_PHOTOS);
   const [opened, setOpened] = useState(0);
   const [flipped, setFlipped] = useState(false);
+
+  useEffect(() => {
+    if (!photoSet) return;
+    let stale = false;
+    fetchPhotos(photoSet).then((p) => !stale && setPhotos(p));
+    return () => {
+      stale = true;
+    };
+  }, [photoSet]);
+
+  const missing = photoSet !== null && photos !== null && photoSet.indexes.some((i) => !photos[i]);
 
   const open = () => {
     setFlipped(false);
@@ -23,7 +36,7 @@ export function Receiver({ card }: { card: CardDesign }) {
         {opened > 0 ? (
           <FlipCard
             design={card}
-            photos={NO_PHOTOS}
+            photos={photos ?? NO_PHOTOS}
             flipped={flipped}
             onFlip={() => setFlipped((f) => !f)}
             intro={card.intro}
@@ -37,8 +50,8 @@ export function Receiver({ card }: { card: CardDesign }) {
               {card.to && <>to {card.to}<br /></>}
               {card.from ? `${card.from} ส่งอะไรมาให้แหละ` : "มีคนส่งอะไรมาให้แหละ"}
             </p>
-            <button type="button" className="btn btn-main px-8 text-xl" onClick={open}>
-              open it
+            <button type="button" className="btn btn-main px-8 text-xl" onClick={open} disabled={!photos}>
+              {photos ? "open it" : "loading pics…"}
             </button>
           </div>
         )}
@@ -56,7 +69,8 @@ export function Receiver({ card }: { card: CardDesign }) {
               make mine
             </a>
           </div>
-          <p>รูปถ่ายอยู่ในไฟล์ PNG ที่เพื่อนแนบมาในแชต</p>
+          {!photoSet && <p>รูปถ่ายอยู่ในไฟล์ PNG ที่เพื่อนแนบมาในแชต</p>}
+          {missing && <p role="alert">รูปบางส่วนโหลดไม่ได้หรือหมดอายุแล้ว ลองรีเฟรช หรือขอไฟล์ PNG จากเพื่อน</p>}
         </div>
       )}
     </main>

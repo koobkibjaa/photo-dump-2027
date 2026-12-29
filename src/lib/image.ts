@@ -8,6 +8,8 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
   if (hit) return hit;
   const promise = new Promise<HTMLImageElement>((resolve, reject) => {
     const img = new Image();
+    // รูปจากเซิร์ฟเวอร์ต้องขอแบบ CORS ไม่เช่นนั้น canvas จะอ่านพิกเซลเพื่อใส่ฟิลเตอร์ไม่ได้
+    if (src.startsWith("http")) img.crossOrigin = "anonymous";
     img.onload = () => resolve(img);
     img.onerror = () => {
       cache.delete(src);

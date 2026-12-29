@@ -1,8 +1,10 @@
 import { DEFAULT_DESIGN, FONTS, INTROS, LIMITS, SLOT_OPTIONS } from "../data/options";
 import { getBack, getFrame } from "../data/themes";
 import type { CardDesign } from "../types";
+import { decodePhotoSet, encodePhotoSet, type PhotoSet } from "./photoStore";
 
 const PARAM = "card";
+const PHOTOS_PARAM = "pics";
 
 /** base64url: ไม่มี + / = ที่แอปแชตหรือ URLSearchParams ทำให้เพี้ยน */
 function encode(design: CardDesign): string {
@@ -40,13 +42,29 @@ function decode(raw: string): CardDesign | null {
 
 export const editorUrl = () => `${location.origin}${location.pathname}`;
 
-export const createShareUrl = (design: CardDesign) => `${editorUrl()}?${PARAM}=${encode(design)}`;
+export const createShareUrl = (design: CardDesign, photos?: PhotoSet) =>
+  `${editorUrl()}?${PARAM}=${encode(design)}${photos ? `&${PHOTOS_PARAM}=${encodePhotoSet(photos)}` : ""}`;
 
-export function readSharedCard(): { card: CardDesign | null; broken: boolean } {
-  const raw = new URLSearchParams(location.search).get(PARAM);
-  if (!raw) return { card: null, broken: false };
+export function readSharedCard(): { card: CardDesign | null; photos: PhotoSet | null; broken: boolean } {
+  const params = new URLSearchParams(location.search);
+  const raw = params.get(PARAM);
+  if (!raw) return { card: null, photos: null, broken: false };
   const card = decode(raw);
-  return { card, broken: !card };
+  return { card, photos: card && decodePhotoSet(params.get(PHOTOS_PARAM), card.slots), broken: !card };
+}
+
+/** คัดลอกข้อความที่ยังรอผลอยู่ โดยจองสิทธิ์คลิปบอร์ดไว้ตั้งแต่ตอนกดปุ่ม */
+export async function copyLater(text: Promise<string>): Promise<boolean> {
+  if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+    try {
+      const blob = text.then((t) => new Blob([t], { type: "text/plain" }));
+      await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
+      return true;
+    } catch {
+      // ลองวิธีธรรมดาต่อ
+    }
+  }
+  return copyText(await text);
 }
 
 export async function copyText(text: string): Promise<boolean> {
