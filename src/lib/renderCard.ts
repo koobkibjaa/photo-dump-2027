@@ -4,7 +4,7 @@ import { applyFilm } from "./filmFilter";
 import { drawCover, loadImage, makeCanvas } from "./image";
 import { CARD_H, CARD_W, getCells } from "./layout";
 import { displayFont, drawPainted, loadDisplayFont, paintText } from "./lettering";
-import { fitLine, wrapText } from "./text";
+import { wrapText } from "./text";
 
 
 const CAPTION = "happy new year 2027";
@@ -100,11 +100,38 @@ export async function renderFront(design: FrontDesign, photos: Photos): Promise<
   return under;
 }
 
+/** ระยะบนด้านหลังการ์ด ขอบซ้ายขวาเท่ากัน fromLeft หลบสติกเกอร์มุมล่างซ้าย */
+const NOTE = { left: 132, right: CARD_W - 132, top: 356, bottom: 1356, fromLeft: 290 };
+const STAMP = { x: NOTE.right - 168, y: 116, w: 168, h: 200 };
+const LEADING = 1.62;
+
+/** ชื่อยาวให้ขึ้นบรรทัดสองก่อน ไม่ย่อจนอ่านไม่ออก */
+function fitName(ctx: CanvasRenderingContext2D, text: string, font: string, maxWidth: number) {
+  let size = 72;
+  let lines: string[];
+  do {
+    ctx.font = `400 ${size}px "${font}"`;
+    lines = wrapText(ctx, text, maxWidth);
+    if (lines.length <= (size > 56 ? 1 : 2)) break;
+    size -= 4;
+  } while (size > 32);
+  return { lines, size };
+}
+
+/** บีบความกว้างเท่าที่จำนวนบรรทัดไม่เพิ่ม บรรทัดสุดท้ายจะได้ไม่เหลือคำเดียว */
+function balance(ctx: CanvasRenderingContext2D, text: string, lines: string[], maxWidth: number) {
+  if (lines.length < 2 || lines.length > 7) return lines;
+  let best = lines;
+  for (let width = maxWidth - 20; width > maxWidth * 0.72; width -= 20) {
+    const next = wrapText(ctx, text, width);
+    if (next.length > lines.length) break;
+    best = next;
+  }
+  return best;
+}
+
 function drawStamp(ctx: CanvasRenderingContext2D) {
-  const x = 810;
-  const y = 84;
-  const w = 180;
-  const h = 216;
+  const { x, y, w, h } = STAMP;
   ctx.fillStyle = "#D9301F";
   ctx.fillRect(x, y, w, h);
   // เจาะขอบให้เป็นรอยปรุแสตมป์
@@ -127,9 +154,9 @@ function drawStamp(ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = "#FFFFFF";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = displayFont(92);
-  ctx.fillText("20", x + w / 2, y + 66);
-  ctx.fillText("27", x + w / 2, y + 150);
+  ctx.font = displayFont(86);
+  ctx.fillText("20", x + w / 2, y + 62);
+  ctx.fillText("27", x + w / 2, y + 140);
 }
 
 export async function renderBack(
@@ -159,38 +186,57 @@ export async function renderBack(
     drawCover(ctx, await loadImage(theme.png), 0, 0, CARD_W, CARD_H);
   }
 
-  const left = 108;
-  const right = CARD_W - 108;
   ctx.fillStyle = design.color;
   ctx.textBaseline = "alphabetic";
 
   if (to) {
+    // จัดกึ่งกลางแนวตั้งกับแสตมป์
+    const { lines, size } = fitName(ctx, `to ${to}`, design.font, STAMP.x - 40 - NOTE.left);
+    const lineHeight = size * 1.35;
+    const first = STAMP.y + STAMP.h / 2 + size * 0.32 - ((lines.length - 1) * lineHeight) / 2;
     ctx.textAlign = "left";
-    fitLine(ctx, `to ${to}`, design.font, 64, 660);
-    ctx.fillText(`to ${to}`, left, 220);
+    lines.forEach((line, i) => ctx.fillText(line, NOTE.left, first + i * lineHeight));
   }
 
-  if (message) {
-    const top = 350;
-    const height = 860;
-    let size = 104;
-    let lines: string[];
-    do {
-      size -= 4;
-      ctx.font = `400 ${size}px "${design.font}"`;
-      lines = wrapText(ctx, message, right - left);
-    } while (size > 24 && lines.length * size * 1.6 > height);
-    const lineHeight = size * 1.6;
-    const start = top + (height - lines.length * lineHeight) / 2 + size * 1.1;
-    ctx.textAlign = "left";
-    lines.forEach((line, i) => ctx.fillText(line, left, start + i * lineHeight));
-  }
-
+  // from วางก่อน เพื่อรู้ว่าเหลือที่ให้ข้อความเท่าไร
+  let bottom = NOTE.bottom;
   if (from) {
+    const { lines, size } = fitName(ctx, `from ${from}`, design.font, NOTE.right - NOTE.fromLeft);
+    const lineHeight = size * 1.35;
+    const first = NOTE.bottom - (lines.length - 1) * lineHeight;
     ctx.textAlign = "right";
-    fitLine(ctx, `from ${from}`, design.font, 64, right - left);
-    ctx.fillText(`from ${from}`, right, 1370);
+    lines.forEach((line, i) => ctx.fillText(line, NOTE.right, first + i * lineHeight));
+    bottom = first - size * 1.5;
   }
+
+  const width = NOTE.right - NOTE.left;
+  const height = bottom - NOTE.top;
+  let size = 84;
+  let lines = [""];
+  for (; size > 26; size -= 2) {
+    ctx.font = `400 ${size}px "${design.font}"`;
+    lines = wrapText(ctx, message, width);
+    if (lines.length * size * LEADING <= height) break;
+  }
+  lines = balance(ctx, message, lines, width);
+  const lineHeight = size * LEADING;
+  const rows = Math.floor(height / lineHeight);
+  const baseline = (row: number) => NOTE.top + (row + 0.72) * lineHeight;
+
+  if (theme.rule) {
+    // เส้นบรรทัดเต็มพื้นที่ ข้อความสั้นจึงดูเหมือนจดหมาย ไม่ใช่ที่ว่าง
+    ctx.strokeStyle = theme.rule;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let row = 0; row < rows; row++) {
+      ctx.moveTo(NOTE.left, baseline(row) + size * 0.3);
+      ctx.lineTo(NOTE.right, baseline(row) + size * 0.3);
+    }
+    ctx.stroke();
+  }
+  const skip = theme.rule ? 0 : Math.max(0, (rows - lines.length) * 0.35);
+  ctx.textAlign = "left";
+  lines.forEach((line, i) => ctx.fillText(line, NOTE.left, baseline(i + skip)));
   return canvas;
 }
 

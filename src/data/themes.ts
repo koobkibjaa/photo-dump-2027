@@ -46,6 +46,8 @@ export interface BackTheme {
   name: string;
   base: string;
   pattern?: Draw;
+  /** สีเส้นบรรทัดใต้ข้อความ */
+  rule?: string;
   png?: string;
 }
 
@@ -62,8 +64,8 @@ const frames: FrameTheme[] = [
 ];
 
 const backs: BackTheme[] = [
-  { id: "picnic", name: "Picnic", base: "#FFFFFF", pattern: picnicBack },
-  { id: "denim", name: "Denim", base: "#33507F", pattern: denimBack },
+  { id: "picnic", name: "Picnic", base: "#FFFFFF", pattern: picnicBack, rule: "#F3CFC9" },
+  { id: "denim", name: "Denim", base: "#33507F", pattern: denimBack, rule: "#CBD8EA" },
   { id: "grid", name: "Grid", base: "#FFFFFF", pattern: drawGrid },
   { id: "dots", name: "Dots", base: "#FFF6F8", pattern: drawDots },
   { id: "lines", name: "Stripes", base: "#FFFBEF", pattern: drawLines },
@@ -94,7 +96,7 @@ for (const [path, url] of Object.entries(framePngs)) {
 for (const [path, url] of Object.entries(backPngs)) {
   const id = baseName(path);
   const theme = backs.find((b) => b.id === id);
-  if (theme) theme.png = url;
+  if (theme) Object.assign(theme, { png: url, rule: undefined });
   else backs.push({ id, name: id, base: "#FFFFFF", png: url });
 }
 

@@ -29,42 +29,49 @@ export function MessageStep({ design, onChange }: Props) {
 
 function Write({ design, onChange }: Props) {
   const { to, message, from, font, color } = design;
+  const left = LIMITS.message - message.length;
   return (
-    <>
-      <div className="grid grid-cols-2 gap-2">
-        <input
-          className="field"
-          aria-label="ถึง"
-          value={to}
-          maxLength={LIMITS.name}
-          placeholder="to: ชื่อเพื่อน"
-          onChange={(e) => onChange({ to: e.target.value })}
-        />
-        <input
-          className="field"
-          aria-label="จาก"
-          value={from}
-          maxLength={LIMITS.name}
-          placeholder="from: ชื่อเรา"
-          onChange={(e) => onChange({ from: e.target.value })}
-        />
-      </div>
-      <div className="relative">
-        <textarea
-          className="field block resize-none pb-6 leading-relaxed wide:h-48"
-          style={{ fontFamily: `"${font}"`, color, fontSize: 18 }}
-          rows={2}
-          aria-label="ข้อความ"
-          value={message}
-          maxLength={LIMITS.message}
-          placeholder="พิมพ์อะไรถึงเพื่อนหน่อย"
-          onChange={(e) => onChange({ message: e.target.value })}
-        />
-        <p className="pointer-events-none absolute bottom-1.5 right-3 text-sm text-ink-soft">
-          {message.length}/{LIMITS.message}
-        </p>
-      </div>
-    </>
+    <div className="space-y-1">
+      <NameField label="to" name="ถึง" placeholder="ชื่อเพื่อน" value={to} onChange={(v) => onChange({ to: v })} />
+      <NameField label="from" name="จาก" placeholder="ชื่อเรา" value={from} onChange={(v) => onChange({ from: v })} />
+      <textarea
+        className="writing"
+        style={{ fontFamily: `"${font}"`, color }}
+        rows={2}
+        aria-label="ข้อความ"
+        value={message}
+        maxLength={LIMITS.message}
+        placeholder="พิมพ์อะไรถึงเพื่อนหน่อย"
+        onChange={(e) => onChange({ message: e.target.value })}
+      />
+      {left <= 60 && <p className="text-right text-sm text-ink-soft">เหลืออีก {left} ตัวอักษร</p>}
+    </div>
+  );
+}
+
+interface NameFieldProps {
+  label: string;
+  name: string;
+  placeholder: string;
+  value: string;
+  onChange: (value: string) => void;
+}
+
+function NameField({ label, name, placeholder, value, onChange }: NameFieldProps) {
+  return (
+    <label className="flex items-end gap-2">
+      <span className="w-12 shrink-0 pb-1 font-hand text-[1.6rem] leading-none" aria-hidden="true">
+        {label}
+      </span>
+      <input
+        className="field"
+        aria-label={name}
+        value={value}
+        maxLength={LIMITS.name}
+        placeholder={placeholder}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </label>
   );
 }
 

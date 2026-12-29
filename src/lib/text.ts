@@ -36,17 +36,3 @@ export function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: 
   }
   return lines;
 }
-
-/** ย่อขนาดตัวอักษรจนข้อความบรรทัดเดียวไม่เกินความกว้าง */
-export function fitLine(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  font: string,
-  size: number,
-  maxWidth: number,
-) {
-  do {
-    ctx.font = `400 ${size}px "${font}"`;
-    size -= 2;
-  } while (size > 20 && ctx.measureText(text).width > maxWidth);
-}

@@ -76,7 +76,16 @@
   }
 
   /* 16px ขึ้นไป ไม่เช่นนั้น iOS จะซูมหน้าจอเมื่อแตะช่องกรอก */
-  .field { @apply w-full min-w-0 rounded-none border-0 border-b-2 border-ink bg-transparent px-1 py-2 text-base placeholder:text-ink-soft; }
+  .field { @apply w-full min-w-0 rounded-none border-0 border-b-2 border-ink bg-transparent px-1 py-1 text-base outline-none placeholder:text-ink-soft focus:border-tomato; }
+  /* เส้นบรรทัดเท่าระยะตัวอักษร ข้อความจึงนั่งบนเส้นพอดี */
+  .writing {
+    @apply block w-full resize-none rounded-none border-0 px-1 outline-none placeholder:text-ink-soft;
+    font-size: 18px;
+    line-height: 34px;
+    background: repeating-linear-gradient(#fff 0 32px, #b9cbe2 32px 34px) local;
+  }
+  .writing:focus { background-image: repeating-linear-gradient(#fff 0 32px, #d9301f 32px 34px); }
+  @media (min-height: 740px) { .writing { height: 102px; } }
   .file-btn:focus-within { outline: 3px solid #1F2F55; outline-offset: 3px; }
   .scroller { scrollbar-width: none; }
   .scroller::-webkit-scrollbar { display: none; }
@@ -89,7 +98,6 @@
 .notebook {
   background:
     linear-gradient(90deg, transparent 9px, rgb(217 48 31 / 0.4) 9px 10px, transparent 10px) local,
-    repeating-linear-gradient(transparent 0 27px, rgb(74 134 200 / 0.28) 27px 28px) local,
     #fff;
 }
 .scrap {
