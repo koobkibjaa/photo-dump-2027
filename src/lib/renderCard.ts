@@ -100,8 +100,8 @@ export async function renderFront(design: FrontDesign, photos: Photos): Promise<
   return under;
 }
 
-/** ระยะบนด้านหลังการ์ด ขอบซ้ายขวาเท่ากัน fromLeft หลบสติกเกอร์มุมล่างซ้าย */
-const NOTE = { left: 132, right: CARD_W - 132, top: 356, bottom: 1356, fromLeft: 290 };
+/** ระยะบนด้านหลังการ์ด ขอบซ้ายขวาเท่ากัน fromRight หลบสติกเกอร์มุมล่างขวา */
+const NOTE = { left: 132, right: CARD_W - 132, top: 356, bottom: 1356, fromRight: CARD_W - 290 };
 const STAMP = { x: NOTE.right - 168, y: 116, w: 168, h: 200 };
 const LEADING = 1.62;
 
@@ -201,11 +201,11 @@ export async function renderBack(
   // from วางก่อน เพื่อรู้ว่าเหลือที่ให้ข้อความเท่าไร
   let bottom = NOTE.bottom;
   if (from) {
-    const { lines, size } = fitName(ctx, `from ${from}`, design.font, NOTE.right - NOTE.fromLeft);
+    const { lines, size } = fitName(ctx, `from ${from}`, design.font, NOTE.fromRight - NOTE.left);
     const lineHeight = size * 1.35;
     const first = NOTE.bottom - (lines.length - 1) * lineHeight;
-    ctx.textAlign = "right";
-    lines.forEach((line, i) => ctx.fillText(line, NOTE.right, first + i * lineHeight));
+    ctx.textAlign = "left";
+    lines.forEach((line, i) => ctx.fillText(line, NOTE.left, first + i * lineHeight));
     bottom = first - size * 1.5;
   }
 

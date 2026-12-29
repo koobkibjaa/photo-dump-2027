@@ -120,12 +120,12 @@ function paper(ctx: Ctx) {
 export function picnicBack(ctx: Ctx) {
   gingham(ctx, FULL, 40, "#D9301F");
   paper(ctx);
-  placeSticker(ctx, "tomato", 120, 1385, 220, -10);
+  placeSticker(ctx, "tomato", CARD_W - 120, 1385, 220, 10);
 }
 
 export function denimBack(ctx: Ctx) {
   denim(ctx, FULL);
   paper(ctx);
   stitch(ctx, grow(PAPER, 24));
-  placeSticker(ctx, "heart", 120, 1385, 210, -10);
+  placeSticker(ctx, "heart", CARD_W - 120, 1385, 210, 10);
 }
